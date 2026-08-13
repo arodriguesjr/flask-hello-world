@@ -56,12 +56,8 @@ Sub SplitCsvToA4Tables()
     nPrintableHeight = GetPrintableHeightHmm(oPageStyle)
     nPrintableWidth = GetPrintableWidthHmm(oPageStyle)
 
-    REM Copy the original header from A1:B1 to D1:E1 without changing values.
-    oSource = oSheet.getCellRangeByPosition(0, 0, 1, 0)
-    oDest = oSheet.getCellByPosition(3, 0)
-    aDestAddr = oDest.getCellAddress()
-    aSourceAddr = oSource.getRangeAddress()
-    oSheet.copyRange(aDestAddr, aSourceAddr)
+    REM Short number-column title so the header row does not wrap tall.
+    oSheet.getCellByPosition(1, 0).setString("Nr.")
 
     nNumColWidth = 800
     nSpacerWidth = 250
@@ -70,8 +66,6 @@ Sub SplitCsvToA4Tables()
 
     FormatHeaderCell oSheet.getCellByPosition(0, 0)
     FormatHeaderCell oSheet.getCellByPosition(1, 0)
-    FormatHeaderCell oSheet.getCellByPosition(3, 0)
-    FormatHeaderCell oSheet.getCellByPosition(4, 0)
 
     If bCappedTextWidth And nLastRow >= 1 Then
         WrapDataCellsInColumn oSheet, 0, 1, nLastRow
@@ -107,31 +101,38 @@ Sub SplitCsvToA4Tables()
         nLastLeftRow = 1
     End If
 
-    nRightLastRow = 0
+    REM Right side is a headerless continuation, starting at D1.
+    nRightLastRow = -1
     If nLastLeftRow < nLastRow Then
         nRemaining = nLastRow - nLastLeftRow
         oSource = oSheet.getCellRangeByPosition(0, nLastLeftRow + 1, 1, nLastRow)
-        oDest = oSheet.getCellByPosition(3, 1)
+        oDest = oSheet.getCellByPosition(3, 0)
         aDestAddr = oDest.getCellAddress()
         aSourceAddr = oSource.getRangeAddress()
         oSheet.copyRange(aDestAddr, aSourceAddr)
 
         nFlags = com.sun.star.sheet.CellFlags.VALUE + com.sun.star.sheet.CellFlags.STRING + com.sun.star.sheet.CellFlags.DATETIME + com.sun.star.sheet.CellFlags.FORMULA + com.sun.star.sheet.CellFlags.HARDATTR + com.sun.star.sheet.CellFlags.FORMATTED
         oSource.clearContents(nFlags)
-        nRightLastRow = nRemaining
+        nRightLastRow = nRemaining - 1
     End If
 
     oLeftRange = oSheet.getCellRangeByPosition(0, 0, 1, nLastLeftRow)
     ApplyTableBorders oSheet, oLeftRange
 
-    oRightRange = oSheet.getCellRangeByPosition(3, 0, 4, nRightLastRow)
-    ApplyTableBorders oSheet, oRightRange
+    If nRightLastRow >= 0 Then
+        oRightRange = oSheet.getCellRangeByPosition(3, 0, 4, nRightLastRow)
+        ApplyTableBorders oSheet, oRightRange
+    End If
 
     nPrintLastRow = nLastLeftRow
     If nRightLastRow > nPrintLastRow Then
         nPrintLastRow = nRightLastRow
     End If
-    oPrintRange = oSheet.getCellRangeByPosition(0, 0, 4, nPrintLastRow)
+    If nRightLastRow >= 0 Then
+        oPrintRange = oSheet.getCellRangeByPosition(0, 0, 4, nPrintLastRow)
+    Else
+        oPrintRange = oSheet.getCellRangeByPosition(0, 0, 1, nPrintLastRow)
+    End If
     aPrintAreas(0) = oPrintRange.getRangeAddress()
     oSheet.setPrintAreas(aPrintAreas())
 
