@@ -29,8 +29,8 @@ Sub SplitCsvToA4Tables()
     Dim oRightRange As Object
     Dim oPrintRange As Object
     Dim aPrintAreas(0)
-    Dim aDestAddr As Object
-    Dim aSourceAddr As Object
+    Dim aDestAddr
+    Dim aSourceAddr
     Dim nPrintLastRow As Long
     Dim nFlags As Long
 
@@ -122,10 +122,10 @@ Sub SplitCsvToA4Tables()
     End If
 
     oLeftRange = oSheet.getCellRangeByPosition(0, 0, 1, nLastLeftRow)
-    ApplyTableBorders oLeftRange
+    ApplyTableBorders oSheet, oLeftRange
 
     oRightRange = oSheet.getCellRangeByPosition(3, 0, 4, nRightLastRow)
-    ApplyTableBorders oRightRange
+    ApplyTableBorders oSheet, oRightRange
 
     nPrintLastRow = nLastLeftRow
     If nRightLastRow > nPrintLastRow Then
@@ -210,7 +210,7 @@ End Function
 
 Function GetLastUsedRowAB(oSheet As Object) As Long
     Dim oCursor As Object
-    Dim aAddr As Object
+    Dim aAddr
     Dim nProbe As Long
     Dim nRow As Long
     Dim nCol As Long
@@ -331,31 +331,32 @@ Function GetRowHeightHmm(oSheet As Object, nRow As Long) As Long
 End Function
 
 
-Sub ApplyTableBorders(oRange As Object)
-    Dim oLine As Object
-    Dim oBorder As Object
+Sub ApplyTableBorders(oSheet As Object, oRange As Object)
+    Dim oCell As Object
+    Dim oLine
+    Dim aAddr
+    Dim nCol As Long
+    Dim nRow As Long
 
+    REM CreateUnoStruct result must stay a Variant, not Object.
+    REM Nested TableBorder2 cannot be passed through setPropertyValue in Basic.
     oLine = CreateUnoStruct("com.sun.star.table.BorderLine2")
     oLine.Color = 0
     oLine.InnerLineWidth = 0
     oLine.OuterLineWidth = 15
     oLine.LineDistance = 0
-    oLine.LineStyle = com.sun.star.table.BorderLineStyle.SOLID
+    oLine.LineStyle = 0
     oLine.LineWidth = 15
 
-    oBorder = CreateUnoStruct("com.sun.star.table.TableBorder2")
-    oBorder.TopLine = oLine
-    oBorder.BottomLine = oLine
-    oBorder.LeftLine = oLine
-    oBorder.RightLine = oLine
-    oBorder.HorizontalLine = oLine
-    oBorder.VerticalLine = oLine
-    oBorder.IsTopLineValid = True
-    oBorder.IsBottomLineValid = True
-    oBorder.IsLeftLineValid = True
-    oBorder.IsRightLineValid = True
-    oBorder.IsHorizontalLineValid = True
-    oBorder.IsVerticalLineValid = True
+    aAddr = oRange.getRangeAddress()
 
-    oRange.setPropertyValue("TableBorder2", oBorder)
+    For nRow = aAddr.StartRow To aAddr.EndRow
+        For nCol = aAddr.StartColumn To aAddr.EndColumn
+            oCell = oSheet.getCellByPosition(nCol, nRow)
+            oCell.TopBorder2 = oLine
+            oCell.BottomBorder2 = oLine
+            oCell.LeftBorder2 = oLine
+            oCell.RightBorder2 = oLine
+        Next nCol
+    Next nRow
 End Sub
