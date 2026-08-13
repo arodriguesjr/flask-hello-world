@@ -29,8 +29,8 @@ Sub SplitCsvToA4Tables()
     Dim oRightRange As Object
     Dim oPrintRange As Object
     Dim aPrintAreas(0)
-    Dim aDestAddr As com.sun.star.table.CellAddress
-    Dim aSourceAddr As com.sun.star.table.CellRangeAddress
+    Dim aDestAddr As Object
+    Dim aSourceAddr As Object
     Dim nPrintLastRow As Long
     Dim nFlags As Long
 
@@ -210,7 +210,7 @@ End Function
 
 Function GetLastUsedRowAB(oSheet As Object) As Long
     Dim oCursor As Object
-    Dim aAddr As com.sun.star.table.CellRangeAddress
+    Dim aAddr As Object
     Dim nProbe As Long
     Dim nRow As Long
     Dim nCol As Long
@@ -332,8 +332,8 @@ End Function
 
 
 Sub ApplyTableBorders(oRange As Object)
-    Dim oLine As com.sun.star.table.BorderLine2
-    Dim oBorder As com.sun.star.table.TableBorder2
+    Dim oLine As Object
+    Dim oBorder As Object
 
     oLine = CreateUnoStruct("com.sun.star.table.BorderLine2")
     oLine.Color = 0
